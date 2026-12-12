@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>島の生物多様性シミュレーション</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      --dark: #183c32;
+      --green: #286c50;
+      --light: #eaf4e8;
+      --cream: #fffdf6;
+      --border: #cbdacb;
+      --text: #20352d;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #edf4ed;
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      padding: 18px;
+      background: var(--dark);
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+    }
+
+    main {
+      width: min(100% - 24px, 760px);
+      margin: 24px auto;
+    }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 20px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 5px 18px rgba(20, 60, 40, 0.06);
+    }
+
+    h2, h3 {
+      color: var(--dark);
+    }
+
+    h2 {
+      margin-top: 0;
+    }
+
+    button {
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--green);
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(1.1);
+    }
+
+    button:focus-visible {
+      outline: 3px solid #eaaa27;
+      outline-offset: 3px;
+    }
+
+    button.secondary {
+      background: #e4eee5;
+      color: var(--dark);
+      border: 1px solid #b7ceb9;
+    }
+
+    button.danger {
+      background: #8a403a;
+    }
+
+    .button-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .button-list button {
+      width: 100%;
+      text-align: left;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .small {
+      color: #53685c;
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #dceedd;
+      color: #245b3a;
+      font-size: 0.85rem;
+      font-weight: bold;
+    }
+
+    .progress {
+      height: 12px;
+      overflow: hidden;
+      background: #dce8dc;
+      border-radius: 999px;
+    }
+
+    .progress > div {
+      height: 100%;
+      background: #4a9a6d;
+      transition: width 0.2s;
+    }
+
+    .illustration {
+      overflow: hidden;
+      border-radius: 12px;
+      background: #dceee9;
+    }
+
+    .illustration svg {
+      display: block;
+      width: 100%;
+      max-height: 230px;
+    }
+
+    .term-list {
+      margin: 0;
+    }
+
+    .term-list dt {
+      margin-top: 10px;
+      color: #17613b;
+      font-weight: 800;
+    }
+
+    .term-list dd {
+      margin-left: 0;
+    }
+
+    .history-item,
+    .record-item,
+    .result-item {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafdf8;
+    }
+
+    .result-item p,
+    .history-item p,
+    .record-item p {
+      margin: 5px 0;
+    }
+
+    .score {
+      color: #1e7549;
+      font-size: 2.4rem;
+      font-weight: 800;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+
+    .stat {
+      padding: 12px;
+      background: var(--light);
+      border-radius: 10px;
+    }
+
+    .error {
+      white-space: pre-wrap;
+      color: #8a2828;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>島の生物多様性シミュレーション</h1>
+  </header>
+
+  <main>
+    <div id="app" aria-live="polite">
+      <section class="card">
+        <p>データを読み込んでいます……</p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const app = document.getElementById("app");
+    const STORAGE_KEY = "island_biodiversity_records_v1";
+    const MAX_RECORDS = 50;
+
+    let gameData;
+    let explanationData;
+    let state = null;
+
+    // 要素を安全に作成するための補助関数。
+    function element(tag, options = {}, children = []) {
+      const node = document.createElement(tag);
+
+      if (options.className) node.className = options.className;
+      if (options.text !== undefined) node.textContent = options.text;
+      if (options.id) node.id = options.id;
+
+      if (options.attrs) {
+        for (const [key, value] of Object.entries(options.attrs)) {
+          node.setAttribute(key, value);
+        }
+      }
+
+      for (const child of children) {
+        if (child !== null && child !== undefined) {
+          node.append(child);
+        }
+      }
+
+      return node;
+    }
+
+    function button(text, onClick, className = "") {
+      const node = element("button", {
+        text,
+        className,
+        attrs: { type: "button" }
+      });
+      node.addEventListener("click", onClick);
+      return node;
+    }
+
+    function card(...children) {
+      return element("section", { className: "card" }, children);
+    }
+
+    function clearApp() {
+      app.replaceChildren();
+      window.scrollTo(0, 0);
+    }
+
+    function clamp(value) {
+      const limits = gameData.game.statLimits;
+      return Math.max(limits.min, Math.min(limits.max, value));
+    }
+
+    function randomItem(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function getEventExtra(eventId) {
+      return explanationData.events[eventId] || {
+        terms: [],
+        explanations: []
+      };
+    }
+
+    function checkRequirements(event) {
+      if (!event.requires) return true;
+
+      return Object.entries(event.requires).every(([key, value]) => {
+        return state.flags[key] === value;
+      });
+    }
+
+    function selectEvent() {
+      const turn = state.history.length + 1;
+      const isRandom = gameData.game.randomEventTurns.includes(turn);
+      const requiredType = isRandom ? "random" : "normal";
+
+      const candidates = state.area.events.filter(event => {
+        return (
+          event.type === requiredType &&
+          !state.usedEventIds.includes(event.id) &&
+          checkRequirements(event)
+        );
+      });
+
+      if (candidates.length === 0) {
+        throw new Error(
+          `${turn}回目に出せる${isRandom ? "ランダム" : "通常"}イベントがありません。` +
+          `JSONのイベント数や出現条件を確認してください。`
+        );
+      }
+
+      state.currentEvent = randomItem(candidates);
+      state.usedEventIds.push(state.currentEvent.id);
+    }
+
+    function startGame(areaId) {
+      const area = gameData.areas.find(item => item.id === areaId);
+
+      if (!area) {
+        showError("選択した場所が見つかりません。");
+        return;
+      }
+
+      state = {
+        area,
+        stats: { ...gameData.game.initialStats },
+        flags: {},
+        usedEventIds: [],
+        history: [],
+        currentEvent: null
+      };
+
+      try {
+        selectEvent();
+        renderEvent();
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function choose(choiceIndex) {
+      const event = state.currentEvent;
+      const choice = event.choices[choiceIndex];
+      const extra = getEventExtra(event.id);
+      const statNames = gameData.game.deltaOrder;
+
+      if (!choice || !Array.isArray(choice.delta)) {
+        showError(`イベント ${event.id} の選択肢データが不正です。`);
+        return;
+      }
+
+      statNames.forEach((statName, index) => {
+        state.stats[statName] = clamp(
+          state.stats[statName] + Number(choice.delta[index] || 0)
+        );
+      });
+
+      if (choice.setFlags) {
+        Object.assign(state.flags, choice.setFlags);
+      }
+
+      state.history.push({
+        eventId: event.id,
+        title: event.title,
+        choiceIndex,
+        choiceText: choice.text,
+        delta: [...choice.delta],
+        explanation:
+          extra.explanations?.[choiceIndex] ||
+          "この選択肢の解説はまだ登録されていません。"
+      });
+
+      if (state.history.length >= gameData.game.eventsPerPlay) {
+        finishGame();
+        return;
+      }
+
+      try {
+        selectEvent();
+        renderEvent();
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    // 場所ごとの簡易イラスト。
+    // 画像ファイルがなくても動くよう、SVGをコード内に用意している。
+    function makeIllustration(areaId, eventId) {
+      const wrapper = element("div", {
+        className: "illustration",
+        attrs: {
+          role: "img",
+          "aria-label": `${state.area.name}のイメージイラスト`
+        }
+      });
+
+      const number = Number(eventId.split("_").pop());
+      const sunX = 70 + (number % 5) * 85;
+
+      const scenes = {
+        forest: `
+          <rect width="500" height="230" fill="#cce9ee"/>
+          <circle cx="${sunX}" cy="48" r="23" fill="#ffe08a"/>
+          <path d="M0 160 Q120 130 250 158 T500 150 V230 H0Z" fill="#9fc981"/>
+          <rect x="95" y="95" width="18" height="90" fill="#805942"/>
+          <circle cx="104" cy="80" r="45" fill="#4c9262"/>
+          <rect x="235" y="85" width="21" height="105" fill="#78523c"/>
+          <circle cx="246" cy="70" r="54" fill="#397d50"/>
+          <rect x="385" y="100" width="17" height="82" fill="#805942"/>
+          <circle cx="393" cy="87" r="43" fill="#5b9a67"/>
+          <path d="M0 190 Q125 175 250 195 T500 185 V230 H0Z" fill="#74ad6f"/>
+        `,
+        lake: `
+          <rect width="500" height="230" fill="#cdebf0"/>
+          <circle cx="${sunX}" cy="45" r="22" fill="#ffe08a"/>
+          <path d="M0 130 Q100 75 210 135 Q330 85 500 125 V230 H0Z" fill="#9ac88f"/>
+          <path d="M0 150 Q130 135 250 150 T500 145 V230 H0Z" fill="#75b8c7"/>
+          <path d="M50 175 Q80 167 110 175 M220 190 Q250 182 280 190 M360 165 Q390 157 420 165"
+                fill="none" stroke="#d7f2ef" stroke-width="4"/>
+          <path d="M25 190 V145 M35 190 V150 M455 195 V145 M465 195 V155"
+                stroke="#4d855b" stroke-width="5"/>
+        `,
+        rice_field: `
+          <rect width="500" height="230" fill="#d4edf0"/>
+          <circle cx="${sunX}" cy="45" r="22" fill="#ffe08a"/>
+          <path d="M0 130 Q100 75 220 125 Q350 75 500 130 V230 H0Z" fill="#a8ce91"/>
+          <path d="M0 150 H500 V230 H0Z" fill="#9bc6b2"/>
+          <path d="M0 175 H500 M0 205 H500" stroke="#deebc2" stroke-width="5"/>
+          <path d="M70 230 L180 150 M230 230 L250 150 M390 230 L320 150"
+                stroke="#deebc2" stroke-width="5"/>
+          <path d="M110 190 l-8 -16 m8 16 l8 -16
+                   M260 190 l-8 -16 m8 16 l8 -16
+                   M400 190 l-8 -16 m8 16 l8 -16"
+                fill="none" stroke="#4b9557" stroke-width="4"/>
+        `
+      };
+
+      // scenesの内容はこのコード内で定義した固定文字列のみ。
+      wrapper.innerHTML = `
+        <svg viewBox="0 0 500 230" xmlns="http://www.w3.org/2000/svg"
+             aria-hidden="true" focusable="false">
+          ${scenes[areaId] || ""}
+        </svg>
+      `;
+
+      return wrapper;
+    }
+
+    function renderHome() {
+      state = null;
+      clearApp();
+
+      const introduction = card(
+        element("h2", { text: "島の環境を選ぼう" }),
+        element("p", {
+          text:
+            "森林・湖沼・水田のいずれかを選び、10回のイベントに挑戦します。" +
+            "選択の結果はゲーム終了時に確認できます。"
+        }),
+        element("p", {
+          className: "small",
+          text:
+            "スコアは学習用の仮想指標です。実際の生物多様性の割合を示すものではありません。"
+        })
+      );
+
+      const areaButtons = element("div", { className: "button-list" });
+
+      for (const area of gameData.areas) {
+        areaButtons.append(
+          button(`${area.name}を選ぶ`, () => startGame(area.id))
+        );
+      }
+
+      introduction.append(areaButtons);
+
+      const records = renderRecords();
+
+      app.append(introduction, records);
+    }
+
+    function renderEvent() {
+      clearApp();
+
+      const event = state.currentEvent;
+      const extra = getEventExtra(event.id);
+      const turn = state.history.length + 1;
+      const total = gameData.game.eventsPerPlay;
+
+      const progressBar = element("div", {
+        className: "progress",
+        attrs: {
+          role: "progressbar",
+          "aria-label": "ゲームの進行状況",
+          "aria-valuemin": "0",
+          "aria-valuemax": String(total),
+          "aria-valuenow": String(turn)
+        }
+      });
+
+      const progressFill = document.createElement("div");
+      progressFill.style.width = `${(turn / total) * 100}%`;
+      progressBar.append(progressFill);
+
+      const eventCard = card(
+        element("div", { className: "row" }, [
+          element("span", {
+            className: "badge",
+            text: state.area.name
+          }),
+          element("span", {
+            className: "badge",
+            text: event.type === "random" ? "ランダムイベント" : "通常イベント"
+          }),
+          element("span", {
+            className: "small",
+            text: `${turn} / ${total}`
+          })
+        ]),
+        progressBar,
+        element("h2", { text: event.title }),
+        makeIllustration(state.area.id, event.id),
+        element("p", { text: "あなたならどうしますか？" })
+      );
+
+      const choices = element("div", { className: "button-list" });
+
+      event.choices.forEach((choice, index) => {
+        choices.append(
+          button(choice.text, () => choose(index))
+        );
+      });
+
+      eventCard.append(choices);
+
+      const termsCard = card(
+        element("h3", { text: "重要用語" })
+      );
+
+      const termList = element("dl", { className: "term-list" });
+
+      if (!extra.terms || extra.terms.length === 0) {
+        termList.append(
+          element("dd", { text: "このイベントの用語はまだ登録されていません。" })
+        );
+      } else {
+        extra.terms.forEach(term => {
+          termList.append(
+            element("dt", { text: term }),
+            element("dd", {
+              text: explanationData.glossary[term] || "説明はまだ登録されていません。"
+            })
+          );
+        });
+      }
+
+      termsCard.append(termList);
+
+      const historyCard = card();
+      const details = element("details");
+      details.append(
+        element("summary", {
+          text: `ここまでの選択履歴を見る（${state.history.length}件）`
+        }),
+        element("p", {
+          className: "small",
+          text: "結果と解説はゲーム終了時に表示されます。"
+        })
+      );
+
+      if (state.history.length === 0) {
+        details.append(element("p", { text: "まだ選択履歴はありません。" }));
+      } else {
+        state.history.forEach((item, index) => {
+          details.append(
+            element("div", { className: "history-item" }, [
+              element("strong", { text: `${index + 1}. ${item.title}` }),
+              element("p", { text: `選択：${item.choiceText}` })
+            ])
+          );
+        });
+      }
+
+      historyCard.append(details);
+
+      app.append(eventCard, termsCard, historyCard);
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecord(record) {
+      try {
+        const records = loadRecords();
+        records.unshift(record);
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(records.slice(0, MAX_RECORDS))
+        );
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function finishGame() {
+      const { habitat, organisms, management } = state.stats;
+      const score = Math.round((habitat + organisms + management) / 3);
+
+      const record = {
+        date: new Date().toISOString(),
+        areaId: state.area.id,
+        areaName: state.area.name,
+        score,
+        stats: { ...state.stats },
+        history: state.history.map(item => ({ ...item }))
+      };
+
+      const saved = saveRecord(record);
+      renderResult(record, saved, false);
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      if (Number.isNaN(date.getTime())) return "日時不明";
+      return date.toLocaleString("ja-JP");
+    }
+
+    function formatDelta(delta) {
+      return delta.map(value => {
+        const number = Number(value);
+        return number > 0 ? `+${number}` : String(number);
+      }).join(" / ");
+    }
+
+    function renderResult(record, saved, fromHistory) {
+      clearApp();
+
+      const resultCard = card(
+        element("h2", {
+          text: fromHistory ? "保存した記録" : "ゲーム終了！"
+        }),
+        element("p", {
+          text: `${record.areaName}・${formatDate(record.date)}`
+        }),
+        element("div", {
+          className: "score",
+          text: `${record.score} 点`
+        }),
+        element("p", {
+          className: "small",
+          text:
+            "この得点は、生息環境・生物の状態・環境管理の平均を四捨五入した学習用スコアです。" +
+            "実際の生物多様性の割合ではありません。"
+        })
+      );
+
+      if (!fromHistory) {
+        resultCard.append(
+          element("p", {
+            text: saved
+              ? "この端末に記録を保存しました。"
+              : "記録を保存できませんでした。ブラウザの保存設定を確認してください。"
+          })
+        );
+      }
+
+      const statsGrid = element("div", { className: "stat-grid" }, [
+        element("div", { className: "stat" }, [
+          element("strong", { text: "生息環境" }),
+          element("div", { text: `${record.stats.habitat} 点` })
+        ]),
+        element("div", { className: "stat" }, [
+          element("strong", { text: "生物の状態" }),
+          element("div", { text: `${record.stats.organisms} 点` })
+        ]),
+        element("div", { className: "stat" }, [
+          element("strong", { text: "環境管理" }),
+          element("div", { text: `${record.stats.management} 点` })
+        ])
+      ]);
+
+      resultCard.append(statsGrid);
+
+      const historyCard = card(
+        element("h2", { text: "選択履歴と解説" }),
+        element("p", {
+          className: "small",
+          text:
+            "増減値の順番は「生息環境 / 生物の状態 / 環境管理」です。" +
+            "指標の上限・下限に達した場合、実際に反映された変化は表示値と異なります。"
+        })
+      );
+
+      record.history.forEach((item, index) => {
+        historyCard.append(
+          element("div", { className: "result-item" }, [
+            element("strong", {
+              text: `${index + 1}. ${item.title}`
+            }),
+            element("p", {
+              text: `選択：${item.choiceText}`
+            }),
+            element("p", {
+              text: `設定された増減：${formatDelta(item.delta)}`
+            }),
+            element("p", {
+              text: `解説：${item.explanation}`
+            })
+          ])
+        );
+      });
+
+      const noteCard = card(
+        element("h3", { text: "現実の保全を考えるとき" }),
+        element("p", {
+          text:
+            "自然や管理の結果は、地域・季節・方法などによって変わります。" +
+            "このゲームの点数を、現実の行動の唯一の正解として扱わないでください。"
+        }),
+        element("p", {
+          text:
+            "外来生物の取り扱いや農薬の使用では、実際の法令、地域の指針、専門家の助言を確認してください。"
+        }),
+        button("最初の画面へ", renderHome, "secondary")
+      );
+
+      app.append(resultCard, historyCard, noteCard);
+    }
+
+    function renderRecords() {
+      const section = card(
+        element("h2", { text: "過去の記録" }),
+        element("p", {
+          className: "small",
+          text:
+            "記録はこのブラウザ内に最大50件保存されます。" +
+            "ブラウザのデータを削除すると消える場合があります。"
+        })
+      );
+
+      const records = loadRecords();
+
+      if (records.length === 0) {
+        section.append(
+          element("p", { text: "まだ記録はありません。" })
+        );
+        return section;
+      }
+
+      records.forEach(record => {
+        const item = element("div", { className: "record-item" }, [
+          element("strong", {
+            text: `${record.areaName}：${record.score}点`
+          }),
+          element("p", {
+            className: "small",
+            text: formatDate(record.date)
+          }),
+          button(
+            "履歴と解説を見る",
+            () => renderResult(record, true, true),
+            "secondary"
+          )
+        ]);
+
+        section.append(item);
+      });
+
+      section.append(
+        element("p", { className: "small", text: "保存した記録をすべて消す場合はこちら。" }),
+        button("記録をすべて削除", () => {
+          if (!window.confirm("保存した記録をすべて削除しますか？")) {
+            return;
+          }
+
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+            renderHome();
+          } catch {
+            window.alert("記録を削除できませんでした。");
+          }
+        }, "danger")
+      );
+
+      return section;
+    }
+
+    function showError(message) {
+      clearApp();
+
+      app.append(
+        card(
+          element("h2", { text: "エラーが発生しました" }),
+          element("p", { className: "error", text: message }),
+          element("p", {
+            text:
+              "JSONのファイル名・保存場所・構文を確認し、ローカルサーバーから開いてください。"
+          }),
+          button("画面を再読み込み", () => location.reload(), "secondary")
+        )
+      );
+    }
+
+    async function loadJson(path) {
+      const response = await fetch(path);
+
+      if (!response.ok) {
+        throw new Error(`${path} を読み込めませんでした。HTTP ${response.status}`);
+      }
+
+      try {
+        return await response.json();
+      } catch {
+        throw new Error(`${path} のJSON形式が正しくありません。`);
+      }
+    }
+
+    async function initialize() {
+      try {
+        [gameData, explanationData] = await Promise.all([
+          loadJson("./game-data.json"),
+          loadJson("./explanations.json")
+        ]);
+
+        if (
+          !gameData.game ||
+          !Array.isArray(gameData.areas) ||
+          !explanationData.glossary ||
+          !explanationData.events
+        ) {
+          throw new Error("JSONに必要な項目がありません。");
+        }
+
+        renderHome();
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>
