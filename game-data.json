@@ -1,0 +1,855 @@
+{
+  "game": {
+    "title": "島の生物多様性シミュレーション",
+    "eventsPerPlay": 10,
+    "randomEventTurns": [3, 6, 9],
+    "allowDuplicateEvents": false,
+    "initialStats": {
+      "habitat": 50,
+      "organisms": 50,
+      "management": 50
+    },
+    "statLimits": {
+      "min": 0,
+      "max": 100
+    },
+    "deltaOrder": [
+      "habitat",
+      "organisms",
+      "management"
+    ],
+    "scoreDescription": "3指標の平均を四捨五入した学習用スコア。実際の生物多様性の割合ではない。"
+  },
+  "areas": [
+    {
+      "id": "forest",
+      "name": "森林",
+      "events": [
+        {
+          "id": "forest_01",
+          "type": "normal",
+          "title": "明るい空き地に植樹",
+          "choices": [
+            {"text": "陽樹を選ぶ", "delta": [5, 3, 2]},
+            {"text": "陰樹を選ぶ", "delta": [0, -2, 0]}
+          ]
+        },
+        {
+          "id": "forest_02",
+          "type": "normal",
+          "title": "日陰で苗を育てる",
+          "choices": [
+            {"text": "陰樹を選ぶ", "delta": [5, 3, 2]},
+            {"text": "陽樹を選ぶ", "delta": [0, -2, 0]}
+          ]
+        },
+        {
+          "id": "forest_03",
+          "type": "normal",
+          "title": "新しい裸地を管理する",
+          "choices": [
+            {"text": "自然回復を待つ", "delta": [4, 3, 2]},
+            {"text": "地域にいない植物を大量に植える", "delta": [-5, -5, -3]}
+          ]
+        },
+        {
+          "id": "forest_04",
+          "type": "normal",
+          "title": "成熟した森林を管理する",
+          "choices": [
+            {"text": "そのまま保全する", "delta": [5, 5, 3]},
+            {"text": "一部を伐採する", "delta": [-3, -3, 0]}
+          ]
+        },
+        {
+          "id": "forest_05",
+          "type": "normal",
+          "title": "林内の倒木を処理する",
+          "choices": [
+            {"text": "安全を確認して一部を残す", "delta": [5, 4, 2]},
+            {"text": "すべて運び出す", "delta": [-3, -3, 0]}
+          ]
+        },
+        {
+          "id": "forest_06",
+          "type": "normal",
+          "title": "森林を通る道を作る",
+          "choices": [
+            {"text": "既存の道を活用する", "delta": [3, 2, 3]},
+            {"text": "新たに広い道を作る", "delta": [-7, -5, -2]}
+          ]
+        },
+        {
+          "id": "forest_07",
+          "type": "normal",
+          "title": "森林の植物を調べる",
+          "choices": [
+            {"text": "明るい場所と暗い場所の両方を調べる", "delta": [0, 0, 5]},
+            {"text": "道沿いだけを調べる", "delta": [0, 0, 0]}
+          ]
+        },
+        {
+          "id": "forest_08",
+          "type": "normal",
+          "title": "森林と草地の境界を管理する",
+          "choices": [
+            {"text": "両方の環境を残す", "delta": [5, 4, 3]},
+            {"text": "境界をすべて森林にする", "delta": [-3, -3, 0]}
+          ]
+        },
+        {
+          "id": "forest_09",
+          "type": "normal",
+          "title": "外来植物が入り始めた",
+          "choices": [
+            {"text": "分布を調べて早めに除去する", "delta": [3, 5, 5]},
+            {"text": "広がるまで待つ", "delta": [-4, -5, -3]}
+          ]
+        },
+        {
+          "id": "forest_10",
+          "type": "normal",
+          "title": "集めた落ち葉を処理する",
+          "choices": [
+            {"text": "一部を林内に残す", "delta": [4, 3, 2]},
+            {"text": "すべて撤去する", "delta": [-3, -3, 0]}
+          ]
+        },
+        {
+          "id": "forest_11",
+          "type": "normal",
+          "title": "伐採範囲を決める",
+          "choices": [
+            {"text": "小面積に区切る", "delta": [-1, -1, 3]},
+            {"text": "一度に広面積を伐採する", "delta": [-8, -7, -3]}
+          ]
+        },
+        {
+          "id": "forest_12",
+          "type": "normal",
+          "title": "植樹用の苗を調達する",
+          "choices": [
+            {"text": "地域の系統に配慮する", "delta": [0, 4, 5]},
+            {"text": "産地を調べずに購入する", "delta": [0, -4, -3]}
+          ]
+        },
+        {
+          "id": "forest_13",
+          "type": "normal",
+          "title": "森の水辺に遊歩道を作る",
+          "choices": [
+            {"text": "水辺から距離を取る", "delta": [3, 3, 3]},
+            {"text": "水際まで舗装する", "delta": [-7, -6, -2]}
+          ]
+        },
+        {
+          "id": "forest_14",
+          "type": "normal",
+          "title": "シカによる苗木の食害",
+          "choices": [
+            {"text": "影響を調べて防護柵を設ける", "delta": [3, 2, 5], "setFlags": {"fenceInstalled": true}},
+            {"text": "何も調べず放置する", "delta": [-4, -3, -3]}
+          ]
+        },
+        {
+          "id": "forest_15",
+          "type": "normal",
+          "title": "密生した森の暗い林床",
+          "choices": [
+            {"text": "影響を調べて一部を間伐する", "delta": [2, 1, 4]},
+            {"text": "現状を観察する", "delta": [0, 0, 3]}
+          ]
+        },
+        {
+          "id": "forest_16",
+          "type": "normal",
+          "title": "希少な植物を見つけた",
+          "choices": [
+            {"text": "生息地を保全する", "delta": [4, 5, 4]},
+            {"text": "すべて採取して移植する", "delta": [-3, -6, -2]}
+          ]
+        },
+        {
+          "id": "forest_17",
+          "type": "normal",
+          "title": "森の外灯を増やす計画",
+          "choices": [
+            {"text": "必要な場所と時間を限定する", "delta": [2, 3, 3]},
+            {"text": "林全体を夜間照らす", "delta": [-3, -4, -2]}
+          ]
+        },
+        {
+          "id": "forest_18",
+          "type": "normal",
+          "title": "使われなくなった林道",
+          "choices": [
+            {"text": "必要な範囲を残して回復を促す", "delta": [5, 3, 3]},
+            {"text": "さらに拡幅する", "delta": [-6, -5, -2]}
+          ]
+        },
+        {
+          "id": "forest_19",
+          "type": "normal",
+          "title": "苗木を植える範囲と種類",
+          "choices": [
+            {"text": "複数の在来種を場所に合わせて植える", "delta": [5, 5, 4]},
+            {"text": "1種だけを広く植える", "delta": [-2, -2, 0]}
+          ]
+        },
+        {
+          "id": "forest_20",
+          "type": "normal",
+          "title": "森林の保全計画",
+          "choices": [
+            {"text": "長期調査を続ける", "delta": [0, 0, 6]},
+            {"text": "最初の調査だけで判断する", "delta": [0, 0, -2]}
+          ]
+        },
+        {
+          "id": "forest_21",
+          "type": "random",
+          "title": "台風で林冠にギャップができた",
+          "choices": [
+            {"text": "自然回復を観察する", "delta": [4, 3, 4]},
+            {"text": "すぐに隙間を植樹で埋める", "delta": [-2, -2, 0]}
+          ]
+        },
+        {
+          "id": "forest_22",
+          "type": "random",
+          "title": "大雨で斜面の一部が崩れた",
+          "choices": [
+            {"text": "安全を確保して回復を観察する", "delta": [2, 2, 4]},
+            {"text": "斜面全体を舗装する", "delta": [-6, -5, 0]}
+          ]
+        },
+        {
+          "id": "forest_23",
+          "type": "random",
+          "title": "枯れ木にキノコが発生した",
+          "choices": [
+            {"text": "安全な場所では観察を続ける", "delta": [3, 3, 3]},
+            {"text": "すべて除去する", "delta": [-4, -4, 0]}
+          ]
+        },
+        {
+          "id": "forest_24",
+          "type": "random",
+          "title": "資材に外来植物の種子が付着",
+          "choices": [
+            {"text": "搬入前に取り除く", "delta": [2, 4, 5]},
+            {"text": "気にせず運ぶ", "delta": [-4, -5, -3]}
+          ]
+        },
+        {
+          "id": "forest_25",
+          "type": "random",
+          "title": "強風で枝が遊歩道に落ちた",
+          "choices": [
+            {"text": "危険部分を撤去し、残りは環境に配慮する", "delta": [2, 2, 4]},
+            {"text": "周囲の枯れ木もすべて撤去する", "delta": [-4, -4, 0]}
+          ]
+        },
+        {
+          "id": "forest_26",
+          "type": "random",
+          "title": "少雨で苗が弱っている",
+          "choices": [
+            {"text": "必要な苗に水を与える", "delta": [1, 2, 2]},
+            {"text": "地域の条件に合う種を再検討する", "delta": [0, 1, 5]}
+          ]
+        },
+        {
+          "id": "forest_27",
+          "type": "random",
+          "title": "林床の植物が急に減った",
+          "choices": [
+            {"text": "食害や光環境を調べる", "delta": [0, 0, 5]},
+            {"text": "原因を決めつけて薬剤を散布する", "delta": [-4, -5, -4]}
+          ]
+        },
+        {
+          "id": "forest_28",
+          "type": "random",
+          "title": "森林の一部で火災が発生",
+          "choices": [
+            {"text": "安全確保後に回復を調査する", "delta": [2, 2, 5]},
+            {"text": "直ちに全域へ同じ種を植える", "delta": [-3, -3, -2]}
+          ]
+        },
+        {
+          "id": "forest_29",
+          "type": "random",
+          "title": "鳥が運んだ種子から植物が生えた",
+          "choices": [
+            {"text": "種類を調べて観察する", "delta": [2, 2, 4]},
+            {"text": "すべて除去する", "delta": [-2, -3, -2]}
+          ]
+        },
+        {
+          "id": "forest_30",
+          "type": "random",
+          "title": "防護柵が動物の移動を妨げている",
+          "requires": {"fenceInstalled": true},
+          "choices": [
+            {"text": "柵の範囲や構造を見直す", "delta": [4, 4, 5]},
+            {"text": "柵を増やす", "delta": [-4, -4, -2]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lake",
+      "name": "湖沼",
+      "events": [
+        {
+          "id": "lake_01",
+          "type": "normal",
+          "title": "農地から栄養分が流入",
+          "choices": [
+            {"text": "流入を減らす方法を検討する", "delta": [2, 2, 5]},
+            {"text": "何もしない", "delta": [-5, -4, -3]}
+          ]
+        },
+        {
+          "id": "lake_02",
+          "type": "normal",
+          "title": "湖岸の植物帯を管理する",
+          "choices": [
+            {"text": "一部を保全する", "delta": [5, 4, 3]},
+            {"text": "岸全体をコンクリートで覆う", "delta": [-7, -6, -2]}
+          ]
+        },
+        {
+          "id": "lake_03",
+          "type": "normal",
+          "title": "外来魚が確認された",
+          "choices": [
+            {"text": "分布を調べて捕獲を検討する", "delta": [2, 3, 5], "setFlags": {"alienFishControl": true}},
+            {"text": "別の外来種を放す", "delta": [-6, -8, -6]}
+          ]
+        },
+        {
+          "id": "lake_04",
+          "type": "normal",
+          "title": "魚から有害物質が検出された",
+          "choices": [
+            {"text": "発生源と食物連鎖を調べる", "delta": [0, 0, 6]},
+            {"text": "大型魚だけを調べる", "delta": [0, 0, 1]}
+          ]
+        },
+        {
+          "id": "lake_05",
+          "type": "normal",
+          "title": "湖の水質調査",
+          "choices": [
+            {"text": "複数地点・複数時期に測る", "delta": [0, 0, 5]},
+            {"text": "1地点で1回だけ測る", "delta": [0, 0, 0]}
+          ]
+        },
+        {
+          "id": "lake_06",
+          "type": "normal",
+          "title": "湖底に枯れた水草がたまる",
+          "choices": [
+            {"text": "水質や生物への影響を調べる", "delta": [0, 0, 4]},
+            {"text": "すべてを機械で取り除く", "delta": [-3, -3, -2]}
+          ]
+        },
+        {
+          "id": "lake_07",
+          "type": "normal",
+          "title": "湖の浅瀬を埋め立てる計画",
+          "choices": [
+            {"text": "生物への影響を調べて見直す", "delta": [4, 4, 5]},
+            {"text": "調査せず進める", "delta": [-8, -7, -4]}
+          ]
+        },
+        {
+          "id": "lake_08",
+          "type": "normal",
+          "title": "持ち込んだ魚を放そうとしている",
+          "choices": [
+            {"text": "放流をやめるよう呼びかける", "delta": [2, 4, 5]},
+            {"text": "自由に放流してもらう", "delta": [-5, -7, -5]}
+          ]
+        },
+        {
+          "id": "lake_09",
+          "type": "normal",
+          "title": "湖に流れ込む水路を整備する",
+          "choices": [
+            {"text": "生物の移動に配慮する", "delta": [5, 4, 4]},
+            {"text": "水路を完全に遮断する", "delta": [-6, -6, -3]}
+          ]
+        },
+        {
+          "id": "lake_10",
+          "type": "normal",
+          "title": "水鳥の繁殖場所に観光客が集まる",
+          "choices": [
+            {"text": "繁殖期の立ち入りを調整する", "delta": [4, 5, 4]},
+            {"text": "湖岸全体を開放する", "delta": [-3, -5, -2]}
+          ]
+        },
+        {
+          "id": "lake_11",
+          "type": "normal",
+          "title": "生活排水が湖に流入している",
+          "choices": [
+            {"text": "排水処理を改善する", "delta": [5, 4, 5]},
+            {"text": "流入を放置する", "delta": [-6, -5, -4]}
+          ]
+        },
+        {
+          "id": "lake_12",
+          "type": "normal",
+          "title": "増えた水草への対応",
+          "choices": [
+            {"text": "種類と範囲を調べて一部を管理する", "delta": [2, 2, 5]},
+            {"text": "種類を調べず全域を除去する", "delta": [-6, -6, -3]}
+          ]
+        },
+        {
+          "id": "lake_13",
+          "type": "normal",
+          "title": "湖の魚が食べているものを調べる",
+          "choices": [
+            {"text": "複数の魚種を調べる", "delta": [0, 0, 5]},
+            {"text": "大型魚だけを調べる", "delta": [0, 0, 1]}
+          ]
+        },
+        {
+          "id": "lake_14",
+          "type": "normal",
+          "title": "湖にすむ希少種を発見",
+          "choices": [
+            {"text": "生息環境を調査して守る", "delta": [4, 5, 5]},
+            {"text": "すべて捕獲して別の湖に移す", "delta": [-3, -6, -2]}
+          ]
+        },
+        {
+          "id": "lake_15",
+          "type": "normal",
+          "title": "湖岸のごみが増えている",
+          "choices": [
+            {"text": "生息場所に配慮して回収する", "delta": [4, 3, 4]},
+            {"text": "重機で湖岸全体をならす", "delta": [-6, -5, -2]}
+          ]
+        },
+        {
+          "id": "lake_16",
+          "type": "normal",
+          "title": "湖で魚を増やす計画",
+          "choices": [
+            {"text": "放流前に地域の個体群への影響を調べる", "delta": [0, 1, 5]},
+            {"text": "産地を調べず大量放流する", "delta": [-2, -6, -4]}
+          ]
+        },
+        {
+          "id": "lake_17",
+          "type": "normal",
+          "title": "湖岸の照明を増やす計画",
+          "choices": [
+            {"text": "必要な範囲と時間に限定する", "delta": [2, 3, 3]},
+            {"text": "湖岸全体を照らす", "delta": [-3, -4, -2]}
+          ]
+        },
+        {
+          "id": "lake_18",
+          "type": "normal",
+          "title": "湖の水量を利用する計画",
+          "choices": [
+            {"text": "生物への影響も調べ取水量を調整する", "delta": [3, 3, 5]},
+            {"text": "影響を調べず取水する", "delta": [-5, -5, -4]}
+          ]
+        },
+        {
+          "id": "lake_19",
+          "type": "normal",
+          "title": "外来魚対策の結果を調べる",
+          "requires": {"alienFishControl": true},
+          "choices": [
+            {"text": "在来種の個体数も調べる", "delta": [0, 1, 5]},
+            {"text": "外来魚の捕獲数だけを記録する", "delta": [0, 0, 1]}
+          ]
+        },
+        {
+          "id": "lake_20",
+          "type": "normal",
+          "title": "湖沼の保全計画",
+          "choices": [
+            {"text": "住民・利用者・専門家で話し合う", "delta": [0, 0, 5]},
+            {"text": "生物調査なしで決定する", "delta": [0, -2, -4]}
+          ]
+        },
+        {
+          "id": "lake_21",
+          "type": "random",
+          "title": "大雨で濁った水が流入",
+          "choices": [
+            {"text": "流入元を調べる", "delta": [0, 0, 5]},
+            {"text": "湖全体に薬剤を散布する", "delta": [-5, -7, -5]}
+          ]
+        },
+        {
+          "id": "lake_22",
+          "type": "random",
+          "title": "植物プランクトンが大量発生",
+          "choices": [
+            {"text": "栄養分の流入と水質を調べる", "delta": [0, 0, 5]},
+            {"text": "発生原因を調べず放置する", "delta": [-4, -4, -3]}
+          ]
+        },
+        {
+          "id": "lake_23",
+          "type": "random",
+          "title": "魚の大量死が見つかった",
+          "choices": [
+            {"text": "溶存酸素や水質を調べる", "delta": [0, 0, 6]},
+            {"text": "原因を決めつけて外来魚だけを捕獲する", "delta": [0, -2, -4]}
+          ]
+        },
+        {
+          "id": "lake_24",
+          "type": "random",
+          "title": "湖岸でブラックバスを確認",
+          "choices": [
+            {"text": "分布を調べて捕獲を検討する", "delta": [2, 3, 5], "setFlags": {"alienFishControl": true}},
+            {"text": "別の外来魚を放流する", "delta": [-6, -8, -6]}
+          ]
+        },
+        {
+          "id": "lake_25",
+          "type": "random",
+          "title": "ボートに水生植物が付着",
+          "choices": [
+            {"text": "搬入前に確認・除去する", "delta": [2, 4, 5]},
+            {"text": "そのまま湖に入れる", "delta": [-4, -5, -3]}
+          ]
+        },
+        {
+          "id": "lake_26",
+          "type": "random",
+          "title": "渇水で浅瀬が減っている",
+          "choices": [
+            {"text": "取水を調整し生物を調べる", "delta": [3, 3, 5]},
+            {"text": "追加で取水する", "delta": [-6, -5, -3]}
+          ]
+        },
+        {
+          "id": "lake_27",
+          "type": "random",
+          "title": "湖に流入する水路で油漏れ",
+          "choices": [
+            {"text": "流出源を止めて影響を調査する", "delta": [4, 4, 6]},
+            {"text": "自然に消えるまで待つ", "delta": [-7, -7, -5]}
+          ]
+        },
+        {
+          "id": "lake_28",
+          "type": "random",
+          "title": "大雨で湖岸の植物帯が流失",
+          "choices": [
+            {"text": "自然回復を調べる", "delta": [2, 2, 4]},
+            {"text": "岸全体を直ちに舗装する", "delta": [-6, -5, -2]}
+          ]
+        },
+        {
+          "id": "lake_29",
+          "type": "random",
+          "title": "外来魚対策に別の外来生物を導入する案",
+          "choices": [
+            {"text": "導入せず既存の捕獲方法を検討する", "delta": [2, 3, 5]},
+            {"text": "影響を調べず導入する", "delta": [-6, -8, -6]}
+          ]
+        },
+        {
+          "id": "lake_30",
+          "type": "random",
+          "title": "複数の生物から有害物質を検出",
+          "choices": [
+            {"text": "発生源と食物連鎖に沿った濃度を調べる", "delta": [0, 0, 6]},
+            {"text": "原因を調べず魚を移動させる", "delta": [-2, -5, -4]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rice_field",
+      "name": "水田",
+      "events": [
+        {
+          "id": "rice_01",
+          "type": "normal",
+          "title": "スクミリンゴガイを発見",
+          "choices": [
+            {"text": "発生状況を調べて捕獲する", "delta": [2, 3, 5]},
+            {"text": "影響を調べず別の生物を導入する", "delta": [-6, -8, -6]}
+          ]
+        },
+        {
+          "id": "rice_02",
+          "type": "normal",
+          "title": "アメリカザリガニが増えている",
+          "choices": [
+            {"text": "分布を調べて対策を検討する", "delta": [1, 2, 5]},
+            {"text": "別の場所に移す", "delta": [-5, -6, -5]}
+          ]
+        },
+        {
+          "id": "rice_03",
+          "type": "normal",
+          "title": "農薬を使うか判断する",
+          "choices": [
+            {"text": "害虫の発生状況と対象外生物への影響を確認する", "delta": [1, 2, 5]},
+            {"text": "発生状況を調べず散布する", "delta": [-4, -5, -4]}
+          ]
+        },
+        {
+          "id": "rice_04",
+          "type": "normal",
+          "title": "除草の方法を選ぶ",
+          "choices": [
+            {"text": "畦などの管理範囲を決める", "delta": [4, 3, 4]},
+            {"text": "水田周辺の植物をすべて除去する", "delta": [-5, -5, -2]}
+          ]
+        },
+        {
+          "id": "rice_05",
+          "type": "normal",
+          "title": "収穫後の水田を管理する",
+          "choices": [
+            {"text": "地域の条件を調べ、一部に水を残す", "delta": [4, 4, 4]},
+            {"text": "すべて排水する", "delta": [-2, -2, 0]}
+          ]
+        },
+        {
+          "id": "rice_06",
+          "type": "normal",
+          "title": "水田の水路を改修する",
+          "choices": [
+            {"text": "魚などの移動に配慮する", "delta": [5, 4, 4]},
+            {"text": "水田と水路を完全に遮断する", "delta": [-6, -6, -3]}
+          ]
+        },
+        {
+          "id": "rice_07",
+          "type": "normal",
+          "title": "畦に稲以外の植物が生えている",
+          "choices": [
+            {"text": "作業に支障のある部分を管理する", "delta": [3, 3, 4]},
+            {"text": "畦の植物をすべて除去する", "delta": [-5, -4, -2]}
+          ]
+        },
+        {
+          "id": "rice_08",
+          "type": "normal",
+          "title": "水田にいる生物を調べる",
+          "choices": [
+            {"text": "季節や場所を変えて観察する", "delta": [0, 0, 5]},
+            {"text": "田植え前に1回だけ調べる", "delta": [0, 0, 0]}
+          ]
+        },
+        {
+          "id": "rice_09",
+          "type": "normal",
+          "title": "害虫を食べる生物が見られた",
+          "choices": [
+            {"text": "種類と働きを調べる", "delta": [0, 1, 5]},
+            {"text": "害虫かどうか確認せず除去する", "delta": [0, -5, -3]}
+          ]
+        },
+        {
+          "id": "rice_10",
+          "type": "normal",
+          "title": "新たな肥料を使う計画",
+          "choices": [
+            {"text": "必要量と水路への流出を考える", "delta": [3, 2, 5]},
+            {"text": "必要量を調べず大量に使う", "delta": [-5, -4, -4]}
+          ]
+        },
+        {
+          "id": "rice_11",
+          "type": "normal",
+          "title": "用水路の泥を取り除く",
+          "choices": [
+            {"text": "時期や範囲を分ける", "delta": [2, 2, 4]},
+            {"text": "全区間を一度に作業する", "delta": [-5, -5, -2]}
+          ]
+        },
+        {
+          "id": "rice_12",
+          "type": "normal",
+          "title": "防除用の灯りを設置する",
+          "choices": [
+            {"text": "必要な場所と時間に限定する", "delta": [2, 3, 3]},
+            {"text": "水路周辺を一晩中照らす", "delta": [-3, -4, -2]}
+          ]
+        },
+        {
+          "id": "rice_13",
+          "type": "normal",
+          "title": "水田に苗を搬入する",
+          "choices": [
+            {"text": "付着した生物を確認する", "delta": [2, 3, 5]},
+            {"text": "確認せず植える", "delta": [-3, -4, -3]}
+          ]
+        },
+        {
+          "id": "rice_14",
+          "type": "normal",
+          "title": "農業と生き物を両立する計画",
+          "choices": [
+            {"text": "農家と調査者で相談する", "delta": [0, 0, 5]},
+            {"text": "生息状況を調べず決める", "delta": [0, -2, -4]}
+          ]
+        },
+        {
+          "id": "rice_15",
+          "type": "normal",
+          "title": "害虫対策の薬剤を比較する",
+          "choices": [
+            {"text": "成分ごとの影響・残留性・使用基準を調べる", "delta": [0, 1, 5]},
+            {"text": "名前だけで安全と判断する", "delta": [-3, -4, -4]}
+          ]
+        },
+        {
+          "id": "rice_16",
+          "type": "normal",
+          "title": "水田脇に小さな水たまりがある",
+          "choices": [
+            {"text": "管理上の安全を確認して残す", "delta": [4, 4, 3]},
+            {"text": "すべて埋める", "delta": [-4, -4, -1]}
+          ]
+        },
+        {
+          "id": "rice_17",
+          "type": "normal",
+          "title": "別地域のカエルを放す案",
+          "choices": [
+            {"text": "導入せず生息環境を調べる", "delta": [0, 2, 5]},
+            {"text": "産地を調べず放す", "delta": [-2, -6, -5]}
+          ]
+        },
+        {
+          "id": "rice_18",
+          "type": "normal",
+          "title": "使われなくなった水田",
+          "choices": [
+            {"text": "草地や湿地としての価値を調べる", "delta": [0, 0, 5]},
+            {"text": "生物を調べず全面舗装する", "delta": [-8, -7, -4]}
+          ]
+        },
+        {
+          "id": "rice_19",
+          "type": "normal",
+          "title": "農薬が湖に流れる可能性",
+          "choices": [
+            {"text": "散布方法と排水を確認する", "delta": [2, 2, 5]},
+            {"text": "影響を調べず散布する", "delta": [-5, -5, -4]}
+          ]
+        },
+        {
+          "id": "rice_20",
+          "type": "normal",
+          "title": "水田と森林の間に設備を作る",
+          "choices": [
+            {"text": "生物の移動への影響を調べる", "delta": [0, 0, 5]},
+            {"text": "影響を調べず設置する", "delta": [-5, -5, -4]}
+          ]
+        },
+        {
+          "id": "rice_21",
+          "type": "random",
+          "title": "大雨で水田の土が水路に流出",
+          "choices": [
+            {"text": "流出箇所を調べて対策する", "delta": [3, 2, 5]},
+            {"text": "水路全体を舗装する", "delta": [-5, -5, -2]}
+          ]
+        },
+        {
+          "id": "rice_22",
+          "type": "random",
+          "title": "台風で畦が一部壊れた",
+          "choices": [
+            {"text": "安全を確保し、生物にも配慮して修復する", "delta": [3, 3, 5]},
+            {"text": "周囲の水辺をすべて埋める", "delta": [-6, -6, -2]}
+          ]
+        },
+        {
+          "id": "rice_23",
+          "type": "random",
+          "title": "輸入資材に見慣れない生物が付着",
+          "choices": [
+            {"text": "搬入を止めて種類を確認する", "delta": [2, 3, 5]},
+            {"text": "水田に放す", "delta": [-5, -7, -5]}
+          ]
+        },
+        {
+          "id": "rice_24",
+          "type": "random",
+          "title": "スクミリンゴガイの卵を発見",
+          "choices": [
+            {"text": "地域の指針を確認して対応する", "delta": [2, 3, 5]},
+            {"text": "別の水田に移す", "delta": [-5, -6, -5]}
+          ]
+        },
+        {
+          "id": "rice_25",
+          "type": "random",
+          "title": "水路でアメリカザリガニを確認",
+          "choices": [
+            {"text": "分布を調べ、地域の指針に沿って対策する", "delta": [2, 3, 5]},
+            {"text": "別の湖へ放す", "delta": [-5, -7, -5]}
+          ]
+        },
+        {
+          "id": "rice_26",
+          "type": "random",
+          "title": "害虫が急に増えた",
+          "choices": [
+            {"text": "被害と発生範囲を調べて対策する", "delta": [1, 2, 5]},
+            {"text": "水田周辺全域に種類を問わず薬剤を散布する", "delta": [-5, -6, -4]}
+          ]
+        },
+        {
+          "id": "rice_27",
+          "type": "random",
+          "title": "農薬散布後に水路の生物が減少",
+          "choices": [
+            {"text": "散布記録と水質、生物を調べる", "delta": [0, 0, 6]},
+            {"text": "関連を調べず散布を続ける", "delta": [-5, -6, -5]}
+          ]
+        },
+        {
+          "id": "rice_28",
+          "type": "random",
+          "title": "少雨で水田の水が不足",
+          "choices": [
+            {"text": "農業と水辺の生物を考えて取水を調整する", "delta": [3, 3, 5]},
+            {"text": "水路から無制限に取水する", "delta": [-6, -5, -4]}
+          ]
+        },
+        {
+          "id": "rice_29",
+          "type": "random",
+          "title": "別の場所から捕食者を放す案",
+          "choices": [
+            {"text": "導入せず既存の対策を検討する", "delta": [2, 3, 5]},
+            {"text": "影響を調べず導入する", "delta": [-6, -8, -6]}
+          ]
+        },
+        {
+          "id": "rice_30",
+          "type": "random",
+          "title": "見慣れない植物が増えた",
+          "choices": [
+            {"text": "種類と分布を調べる", "delta": [0, 0, 5]},
+            {"text": "すべて外来種と決めつけて除去する", "delta": [-3, -4, -4]}
+          ]
+        }
+      ]
+    }
+  ]
+}
