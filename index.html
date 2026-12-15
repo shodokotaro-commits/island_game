@@ -399,7 +399,7 @@
 
     // 場所ごとの簡易イラスト。
     // 画像ファイルがなくても動くよう、SVGをコード内に用意している。
-    function makeIllustration(areaId, eventId) {
+    function makeFallbackIllustration(areaId, eventId) {
       const wrapper = element("div", {
         className: "illustration",
         attrs: {
@@ -459,7 +459,20 @@
 
       return wrapper;
     }
+function makeIllustration(areaId, eventId) {
+  const fallback = makeFallbackIllustration(areaId, eventId);
+  const wrapper = document.createElement("div");
+  wrapper.className = "illustration";
 
+  const image = document.createElement("img");
+  image.src = `images/${eventId}.png`;
+  image.alt = `${state.currentEvent.title}のイラスト`;
+  image.style.cssText = "display:block;width:100%;height:auto";
+
+  image.onerror = () => wrapper.replaceChildren(fallback);
+  wrapper.append(image);
+  return wrapper;
+}
     function renderHome() {
       state = null;
       clearApp();
