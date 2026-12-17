@@ -398,7 +398,7 @@
     }
 
     // 場所ごとの簡易イラスト。
-    // 画像ファイルがなくても動くよう、SVGをコード内に用意している。
+    // 画像ファイルがなくても動くよう、PNGをコード内に用意している。
     function makeFallbackIllustration(areaId, eventId) {
       const wrapper = element("div", {
         className: "illustration",
@@ -762,6 +762,36 @@ function makeIllustration(areaId, eventId) {
       );
 
       app.append(resultCard, historyCard, noteCard);
+if (!fromHistory) {
+  const ok = record.score > 50;
+  const effect = document.createElement("p");
+  effect.textContent = ok ? "🎉 おめでとう！ 🎉" : "😢 残念…";
+  effect.style.fontSize = "2em";
+  resultCard.prepend(effect);
+
+  effect.animate(
+    ok
+      ? [{ transform: "scale(0)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }]
+      : [{ transform: "translateX(-10px)" }, { transform: "translateX(10px)" }, { transform: "translateX(0)" }],
+    { duration: 800, iterations: 2 }
+  );
+
+  if (ok) {
+    try {
+      const audio = new AudioContext();
+      const sound = audio.createOscillator();
+      sound.type = "sawtooth";
+      sound.frequency.setValueAtTime(500, audio.currentTime);
+      sound.frequency.exponentialRampToValueAtTime(80, audio.currentTime + 0.2);
+      sound.connect(audio.destination);
+      sound.start();
+      sound.stop(audio.currentTime + 0.2);
+      sound.onended = () => audio.close();
+    } catch (e) {
+      console.log("音を再生できませんでした", e);
+    }
+  }
+}
     }
 
     function renderRecords() {
