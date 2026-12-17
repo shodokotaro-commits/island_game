@@ -22,7 +22,11 @@
 
     body {
       margin: 0;
-      background: #edf4ed;
+      background-color: #edf4ed;
+background-image: url("images/background.png");
+background-position: center top;
+background-size: cover;
+background-repeat: no-repeat;
       color: var(--text);
       font-family: system-ui, -apple-system, sans-serif;
       line-height: 1.65;
@@ -777,6 +781,32 @@ if (!fromHistory) {
   );
 
   if (ok) {
+// 紙吹雪
+for (let i = 0; i < 40; i++) {
+  const paper = document.createElement("div");
+  Object.assign(paper.style, {
+    position: "fixed",
+    top: "-20px",
+    left: `${Math.random() * 100}vw`,
+    width: "10px",
+    height: "16px",
+    background: ["#ff4b6e", "#ffd700", "#42cfff", "#8fe068"][
+      Math.floor(Math.random() * 4)
+    ],
+    zIndex: "9999",
+    pointerEvents: "none"
+  });
+  document.body.appendChild(paper);
+
+  const animation = paper.animate(
+    [
+      { transform: "translateY(0) rotate(0deg)" },
+      { transform: "translateY(110vh) rotate(720deg)" }
+    ],
+    { duration: 2000 + Math.random() * 1500, delay: Math.random() * 500 }
+  );
+  animation.onfinish = () => paper.remove();
+}
     try {
       const audio = new AudioContext();
       const sound = audio.createOscillator();
