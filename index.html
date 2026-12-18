@@ -521,9 +521,10 @@ app.append(ranking);
 (async () => {
   try {
     const { db, F } = await window.rankingConnect();
-    const q = F.query(
+   const q = F.query(
   F.collection(db, "ranking"),
-  F.orderBy("score", "desc")
+  F.orderBy("score", "desc"),
+  F.limit(10)
 );
     const results = await F.getDocs(q);
     ranking.lastChild.remove();
