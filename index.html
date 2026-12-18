@@ -232,7 +232,15 @@ background-repeat: no-repeat;
 
   <script>
     "use strict";
-
+const firebaseConfig = {
+  apiKey: "AIzaSyDs3ExEfk9rGjyYwk5KjO82qLLQVh4RRjQ",
+  authDomain: "island-ranking.firebaseapp.com",
+  projectId: "island-ranking",
+  storageBucket: "island-ranking.firebasestorage.app",
+  messagingSenderId: "761120619585",
+  appId: "1:761120619585:web:0193d90ae0626d3c4e5ac0",
+  measurementId: "G-SW2XH0Z81H"
+};
     const app = document.getElementById("app");
     const STORAGE_KEY = "island_biodiversity_records_v1";
     const MAX_RECORDS = 50;
@@ -646,8 +654,11 @@ function makeIllustration(areaId, eventId) {
     function finishGame() {
       const { habitat, organisms, management } = state.stats;
       const score = Math.round((habitat + organisms + management) / 3);
-
+const nickname =
+  (prompt("ニックネームを入力してください（20文字まで）") || "")
+    .trim().slice(0, 20) || "ななし";
       const record = {
+nickname,
         date: new Date().toISOString(),
         areaId: state.area.id,
         areaName: state.area.name,
@@ -658,6 +669,23 @@ function makeIllustration(areaId, eventId) {
 
       const saved = saveRecord(record);
       renderResult(record, saved, false);
+const status = element("p", { text: "ランキングに保存中…" });
+app.prepend(status);
+
+(async () => {
+  try {
+    const { db, user, F } = await window.rankingConnect();
+    await F.addDoc(F.collection(db, "ranking"), {
+      nickname: record.nickname,
+      score: record.score,
+      uid: user.uid
+    });
+    status.textContent = "ランキングに保存しました！";
+  } catch (error) {
+    console.error(error);
+    status.textContent = "ランキングに保存できませんでした。";
+  }
+})();
     }
 
     function formatDate(dateString) {
@@ -779,7 +807,8 @@ if (!fromHistory) {
       : [{ transform: "translateX(-10px)" }, { transform: "translateX(10px)" }, { transform: "translateX(0)" }],
     { duration: 800, iterations: 2 }
   );
-
+const audio = new Audio(ok ? "yay.mp3" : "negative.mp3");
+audio.play().catch(err => console.log("音を再生できませんでした", err));
   if (ok) {
 // 紙吹雪
 for (let i = 0; i < 40; i++) {
@@ -807,19 +836,7 @@ for (let i = 0; i < 40; i++) {
   );
   animation.onfinish = () => paper.remove();
 }
-    try {
-      const audio = new AudioContext();
-      const sound = audio.createOscillator();
-      sound.type = "sawtooth";
-      sound.frequency.setValueAtTime(500, audio.currentTime);
-      sound.frequency.exponentialRampToValueAtTime(80, audio.currentTime + 0.2);
-      sound.connect(audio.destination);
-      sound.start();
-      sound.stop(audio.currentTime + 0.2);
-      sound.onended = () => audio.close();
-    } catch (e) {
-      console.log("音を再生できませんでした", e);
-    }
+    
   }
 }
     }
@@ -936,5 +953,17 @@ for (let i = 0; i < 40; i++) {
 
     initialize();
   </script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+const fb = initializeApp(firebaseConfig);
+window.rankingConnect = async () => {
+  const auth = A.getAuth(fb);
+  if (!auth.currentUser) await A.signInAnonymously(auth);
+  return { db: F.getFirestore(fb), user: auth.currentUser, F };
+};
+</script>
 </body>
 </html>
