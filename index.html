@@ -514,7 +514,31 @@ function makeIllustration(areaId, eventId) {
       introduction.append(areaButtons);
 
       const records = renderRecords();
+const ranking = card(element("h2", { text: "ランキング" }));
+ranking.append(element("p", { text: "読み込み中…" }));
+app.append(ranking);
 
+(async () => {
+  try {
+    const { db, F } = await window.rankingConnect();
+    const q = F.query(
+  F.collection(db, "ranking"),
+  F.orderBy("score", "desc")
+);
+    const results = await F.getDocs(q);
+    ranking.lastChild.remove();
+    if (results.empty) {
+      ranking.append(element("p", { text: "まだ記録はありません。" }));
+    }
+    results.forEach(doc => {
+      const r = doc.data();
+      ranking.append(element("p", { text: `${r.nickname}：${r.score}点` }));
+    });
+  } catch (error) {
+    console.error(error);
+    ranking.lastChild.textContent = "読み込めませんでした。";
+  }
+})();
       app.append(introduction, records);
     }
 
